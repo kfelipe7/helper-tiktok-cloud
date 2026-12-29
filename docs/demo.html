@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Direct Post Preview — Helper</title>
+    <style>
+      :root {
+        --bg: #07131e;
+        --panel: #0e2030;
+        --border: rgba(56, 189, 248, 0.28);
+        --text: #eef6ff;
+        --muted: #94aec4;
+        --cyan: #38bdf8;
+        --amber: #fbbf24;
+        --pink: #fe2c55;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 36px 20px 64px;
+      }
+      .wrap { max-width: 920px; margin: 0 auto; }
+      h1 { font-size: 26px; margin-bottom: 6px; }
+      .sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+      .layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
+      @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+      .phone {
+        background: #040b12;
+        border: 2px solid var(--border);
+        border-radius: 22px;
+        aspect-ratio: 9 / 16;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        text-align: center;
+      }
+      .phone .badge {
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--cyan);
+        border: 1px solid var(--cyan);
+        border-radius: 999px;
+        padding: 4px 10px;
+        margin-bottom: 12px;
+      }
+      .phone .preview-title { font-size: 22px; font-weight: 800; color: var(--amber); margin-bottom: 8px; }
+      .phone .preview-meta { font-size: 12px; color: var(--muted); }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .creator-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      }
+      .creator-bar img { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--cyan); }
+      label.field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #dbeafe; }
+      textarea, select {
+        width: 100%;
+        background: #061420;
+        color: var(--text);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      textarea { min-height: 92px; resize: vertical; }
+      .char-count { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
+      .checks { display: flex; flex-direction: column; gap: 10px; }
+      .check-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #d8e7f4; }
+      .check-item input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--cyan); }
+      .disclosure-box {
+        background: #061420;
+        border: 1px solid rgba(56, 189, 248, 0.22);
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .notice {
+        font-size: 12.5px;
+        color: #c8daea;
+        background: rgba(251, 191, 36, 0.08);
+        border: 1px solid rgba(251, 191, 36, 0.35);
+        border-radius: 8px;
+        padding: 10px 12px;
+        line-height: 1.5;
+      }
+      .notice a { color: var(--amber); }
+      .btn-row { display: flex; gap: 12px; align-items: center; }
+      button.publish {
+        background: var(--pink);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 22px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.publish:disabled { opacity: 0.45; cursor: not-allowed; }
+      .status { font-size: 13px; color: #7dd3fc; }
+      .err { color: #fca5a5; font-size: 12.5px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Direct Post Preview &amp; Compliance UI</h1>
+      <p class="sub">
+        Preview of the publishing controls aligned with TikTok Content Posting API UX guidelines (<code>creator_info/query</code>, explicit privacy selection, unchecked interaction defaults, commercial content disclosure, and music usage confirmation).
+      </p>
+
+      <div class="layout">
+        <div class="phone">
+          <div class="badge">9:16 Preview &middot; 1080&times;1920</div>
+          <div class="preview-title">As 3 Leis de Newton</div>
+          <div class="preview-meta">Original educational explainer<br />50.9s &middot; 30 fps &middot; H.264 / AAC</div>
+        </div>
+
+        <form id="postForm" class="panel">
+          <div class="creator-bar">
+            <img src="app-icon.png" alt="Creator avatar" />
+            <div>
+              <div style="font-weight: 700;" id="creatorName">@creator_account</div>
+              <div style="font-size: 12px; color: var(--muted);">Loaded via <code>/v2/post/publish/creator_info/query/</code> &middot; Max 600s</div>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="caption">Caption &amp; Hashtags (editable)</label>
+            <textarea id="caption" maxlength="2200">Por que você vai pra frente quando o ônibus freia? E como um foguete acelera sem ar no espaço? 🚀
+Comenta qual das 3 Leis de Newton mais cai na sua prova: 1, 2 ou 3? 👇 (e salva pra revisar!)
+
+#fisicaclassica #leisdenewton #fisica #ciencia #enem #estudos #aprenda</textarea>
+            <div class="char-count"><span id="chars">0</span> / 2200</div>
+          </div>
+
+          <div>
+            <label class="field-label" for="privacy">Who can view this video (no default pre-selected) *</label>
+            <select id="privacy" required>
+              <option value="">-- Select privacy level --</option>
+              <option value="PUBLIC_TO_EVERYONE">Public (Everyone)</option>
+              <option value="MUTUAL_FOLLOW_FRIENDS">Friends (Mutual followers)</option>
+              <option value="FOLLOWER_OF_CREATOR">Followers</option>
+              <option value="SELF_ONLY">Only me (Private)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Allow users to (unchecked by default)</label>
+            <div class="checks">
+              <label class="check-item"><input type="checkbox" id="allowComment" /> Comment</label>
+              <label class="check-item"><input type="checkbox" id="allowDuet" /> Duet</label>
+              <label class="check-item"><input type="checkbox" id="allowStitch" /> Stitch</label>
+            </div>
+          </div>
+
+          <div class="disclosure-box">
+            <label class="check-item">
+              <input type="checkbox" id="discloseToggle" />
+              <span><strong>Disclose video content</strong> — turn on if this video promotes yourself, a brand, or a third party.</span>
+            </label>
+            <div id="disclosureOptions" class="checks" style="display:none; padding-left: 26px;">
+              <label class="check-item"><input type="checkbox" id="brandOrganic" /> Your brand (promotional content for your own business)</label>
+              <label class="check-item"><input type="checkbox" id="brandContent" /> Branded content (paid partnership — cannot be Private)</label>
+              <div id="disclosureWarn" class="err" style="display:none;"></div>
+            </div>
+          </div>
+
+          <div class="notice" id="consentNotice">
+            By posting, you agree to TikTok's <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" id="publishBtn" class="publish" disabled>Post to TikTok</button>
+            <span id="statusText" class="status">Select privacy level to enable posting.</span>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      const captionEl = document.getElementById("caption");
+      const charsEl = document.getElementById("chars");
+      const privacyEl = document.getElementById("privacy");
+      const discloseToggle = document.getElementById("discloseToggle");
+      const disclosureOptions = document.getElementById("disclosureOptions");
+      const brandOrganic = document.getElementById("brandOrganic");
+      const brandContent = document.getElementById("brandContent");
+      const disclosureWarn = document.getElementById("disclosureWarn");
+      const consentNotice = document.getElementById("consentNotice");
+      const publishBtn = document.getElementById("publishBtn");
+      const statusText = document.getElementById("statusText");
+
+      function updateState() {
+        charsEl.textContent = captionEl.value.length;
+        const priv = privacyEl.value;
+        const discOn = discloseToggle.checked;
+        disclosureOptions.style.display = discOn ? "flex" : "none";
+
+        let warn = "";
+        const selfOnlyOpt = privacyEl.querySelector('option[value="SELF_ONLY"]');
+        if (discOn && brandContent.checked) {
+          selfOnlyOpt.disabled = true;
+          if (priv === "SELF_ONLY") {
+            warn = "Branded content visibility cannot be set to private (Only me).";
+          }
+          consentNotice.innerHTML =
+            'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a> and <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.';
+        } else {
+          selfOnlyOpt.disabled = false;
+          consentNotice.innerHTML =
+            'By posting, you agree to TikTok\'s <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>.';
+        }
+
+        if (discOn && !brandOrganic.checked && !brandContent.checked) {
+          warn = "Select at least one commercial disclosure option (Your brand or Branded content).";
+        }
+
+        disclosureWarn.style.display = warn ? "block" : "none";
+        disclosureWarn.textContent = warn;
+
+        const valid = Boolean(priv) && !warn;
+        publishBtn.disabled = !valid;
+        statusText.textContent = valid
+          ? "Ready to send via Content Posting API v2."
+          : warn || "Select privacy level to enable posting.";
+      }
+
+      [captionEl, privacyEl, discloseToggle, brandOrganic, brandContent].forEach((el) =>
+        el.addEventListener("input", updateState)
+      );
+      [privacyEl, discloseToggle, brandOrganic, brandContent].forEach((el) =>
+        el.addEventListener("change", updateState)
+      );
+
+      document.getElementById("postForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        publishBtn.disabled = true;
+        statusText.textContent = "Uploading via /v2/post/publish/video/init/ (preview simulation)...";
+        setTimeout(() => {
+          statusText.textContent = "Status: PUBLISH_COMPLETE (preview). Processing on profile may take a few minutes.";
+        }, 1200);
+      });
+
+      updateState();
+    </script>
+  </body>
+</html>
