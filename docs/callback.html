@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OAuth Callback — Helper</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #07131e;
+        color: #eef6ff;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        margin: 0;
+      }
+      .card {
+        max-width: 680px;
+        width: 100%;
+        background: #0e2030;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 16px;
+        padding: 32px;
+      }
+      h1 { font-size: 24px; margin: 0 0 8px; color: #38bdf8; }
+      p { color: #a7bed3; font-size: 15px; line-height: 1.6; }
+      .box {
+        background: #061420;
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        border-radius: 10px;
+        padding: 14px;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 13px;
+        color: #fde68a;
+        word-break: break-all;
+        margin: 16px 0;
+      }
+      .err {
+        background: rgba(127, 29, 29, 0.4);
+        border-color: #ef4444;
+        color: #fecaca;
+      }
+      button {
+        background: #38bdf8;
+        color: #061420;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        margin-right: 10px;
+      }
+      button.alt { background: #1e3a52; color: #e6f2fc; }
+      .meta { font-size: 13px; color: #94aec4; margin-top: 14px; }
+      a { color: #38bdf8; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1 id="title">TikTok Authorization Callback</h1>
+      <p id="subtitle">Waiting for authorization parameters in URL…</p>
+      <div id="codeBox" class="box" style="display:none;"></div>
+      <div id="actions" style="display:none;">
+        <button id="copyCodeBtn">Copy Code</button>
+        <button id="copyUrlBtn" class="alt">Copy Full URL</button>
+      </div>
+      <p class="meta" id="meta"></p>
+      <p class="meta"><a href="index.html">&larr; Back to Helper</a></p>
+    </main>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const scopes = params.get("scopes");
+      const error = params.get("error");
+      const errorDesc = params.get("error_description");
+      const titleEl = document.getElementById("title");
+      const subEl = document.getElementById("subtitle");
+      const boxEl = document.getElementById("codeBox");
+      const actionsEl = document.getElementById("actions");
+      const metaEl = document.getElementById("meta");
+
+      if (error) {
+        titleEl.textContent = "Authorization Failed";
+        titleEl.style.color = "#f87171";
+        subEl.textContent = "TikTok returned an error during authorization:";
+        boxEl.style.display = "block";
+        boxEl.classList.add("err");
+        boxEl.textContent = error + (errorDesc ? " — " + errorDesc : "");
+      } else if (code) {
+        titleEl.textContent = "Authorization Complete ✓";
+        subEl.textContent = "Copy this one-time authorization code and paste it into the Helper setup command (tiktok_poster.py --exchange-code ... --save-env).";
+        boxEl.style.display = "block";
+        boxEl.textContent = code;
+        actionsEl.style.display = "block";
+        metaEl.textContent = scopes ? "Authorized scopes: " + scopes : "";
+
+        document.getElementById("copyCodeBtn").addEventListener("click", async () => {
+          await navigator.clipboard.writeText(code);
+          document.getElementById("copyCodeBtn").textContent = "Copied!";
+          setTimeout(() => (document.getElementById("copyCodeBtn").textContent = "Copy Code"), 1800);
+        });
+        document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+          await navigator.clipboard.writeText(window.location.href);
+          document.getElementById("copyUrlBtn").textContent = "Full URL Copied!";
+          setTimeout(() => (document.getElementById("copyUrlBtn").textContent = "Copy Full URL"), 1800);
+        });
+      } else {
+        subEl.textContent = "This endpoint receives TikTok Login Kit OAuth 2.0 redirects. No authorization code was present in the URL.";
+      }
+    </script>
+  </body>
+</html>
